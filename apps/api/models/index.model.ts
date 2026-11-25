@@ -5,38 +5,38 @@ import Comment from "./comment.model";
 import Category from "./category.model";
 
 // Définition des associations
-User.hasMany(Post, { foreignKey: "authorId", as: "posts" });
-Post.belongsTo(User, { foreignKey: "authorId", as: "author" });
+User.hasMany(Post, { foreignKey: "user_id", as: "posts" });
+Post.belongsTo(User, { foreignKey: "user_id", as: "author" });
 
-Category.hasMany(Post, { foreignKey: "categoryId", as: "posts" });
+Category.hasMany(Post, { foreignKey: "category_id", as: "posts" });
 Post.belongsTo(Category, {
-    foreignKey: "categoryId",
-    as: "category",
-    onDelete: "SET NULL",
+  foreignKey: "category_id",
+  as: "category",
+  onDelete: "SET NULL",
 });
 
 Post.hasMany(Comment, {
-    foreignKey: "postId",
-    as: "comments",
-    onDelete: "CASCADE",
+  foreignKey: "post_id",
+  as: "comments",
+  onDelete: "CASCADE",
 });
-Comment.belongsTo(Post, { foreignKey: "postId", as: "post" });
+Comment.belongsTo(Post, { foreignKey: "post_id", as: "post" });
 
 User.hasMany(Comment, {
-    foreignKey: "authorId",
-    as: "comments",
-    onDelete: "SET NULL",
+  foreignKey: "user_id",
+  as: "comments",
+  onDelete: "SET NULL",
 });
-Comment.belongsTo(User, { foreignKey: "authorId", as: "author" });
+Comment.belongsTo(User, { foreignKey: "user_id", as: "author" });
 
 const syncModels = async () => {
-    try {
-        await db.sync({ alter: false });
-        console.log("Modèles synchronisés avec succès");
-    } catch (error) {
-        console.error("Erreur lors de la synchronisation des modèles:", error);
-        throw error;
-    }
+  try {
+    await db.sync({ alter: false });
+    console.log("Modèles synchronisés avec succès");
+  } catch (error) {
+    console.error("Erreur lors de la synchronisation des modèles:", error);
+    throw error;
+  }
 };
 
 export { User, Post, Comment, Category, syncModels };
