@@ -1,6 +1,11 @@
 import argon2 from "argon2";
 import readline, { Key } from "node:readline";
 import { createUserSchema } from "../validators/user.validator";
+import {
+  SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_NAME,
+  SUPER_ADMIN_PASSWORD,
+} from "../config/env";
 
 const PROMOTE_FLAG = "--promote-existing";
 
@@ -80,9 +85,9 @@ const askHidden = (question: string) =>
   });
 
 const getCredentials = async () => {
-  const envName = process.env.SUPER_ADMIN_NAME;
-  const envEmail = process.env.SUPER_ADMIN_EMAIL;
-  const envPassword = process.env.SUPER_ADMIN_PASSWORD;
+  const envName = SUPER_ADMIN_NAME;
+  const envEmail = SUPER_ADMIN_EMAIL;
+  const envPassword = SUPER_ADMIN_PASSWORD;
   const providedValues = [envName, envEmail, envPassword].filter(
     (value) => value !== undefined,
   ).length;

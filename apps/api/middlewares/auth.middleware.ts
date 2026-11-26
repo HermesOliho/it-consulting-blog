@@ -8,60 +8,64 @@ import type { AuthTokenPayload } from "../types/auth";
 const jwtSecret = JWT_SECRET;
 
 if (!jwtSecret) {
-    throw new Error(
-        "Veuillez définir JWT_SECRET dans les variables d'environnement.",
-    );
+  throw new Error(
+    "Veuillez définir JWT_SECRET dans les variables d'environnement.",
+  );
 }
 
 const isAuthTokenPayload = (
-    payload: string | JwtPayload,
+  payload: string | JwtPayload,
 ): payload is AuthTokenPayload => {
-    if (typeof payload === "string") {
-        return false;
-    }
+  if (typeof payload === "string") {
+    return false;
+  }
 
-    return (
-        typeof payload.sub === "string" &&
-        typeof payload.email === "string" &&
-        (payload.role === undefined ||
-            payload.role === "super_admin" ||
-            payload.role === "admin")
-    );
+  return (
+    typeof payload.sub === "string" &&
+    typeof payload.email === "string" &&
+    (payload.role === undefined ||
+      payload.role === "SUPER_ADMIN" ||
+      payload.role === "ADMIN")
+  );
 };
 
 export const requireAuth = (
-    req: Request,
-    res: Response,
-    next: NextFunction,
+  req: Request,
+  res: Response,
+  next: NextFunction,
 ) => {
-    const authorization = req.headers.authorization;
-    const [scheme, token] = authorization?.split(" ") ?? [];
+  const authorization = req.headers.authorization;
+  const [scheme, token] = authorization?.split(" ") ?? [];
 
-    if (scheme !== "Bearer" || !token) {
-        return res.status(401).json({
-            success: false,
-            message: "Token d'authentification manquant ou invalide.",
-        });
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({
+      success: false,
+      message: "Token d'authentification manquant ou invalide.",
+    });
+  }
+
+  try {
+    console.log(`TOKEN : ${token}`);
+    console.log(`JWTSECRET : ${jwtSecret}`);
+    const payload = jwt.verify(token, jwtSecret);
+
+    console.log(`PAYLOAD: ${payload}`);
+
+    if (!isAuthTokenPayload(payload)) {
+      return res.status(401).json({
+        success: false,
+        message: "Token d'authentification invalide.",
+      });
     }
 
-    try {
-        const payload = jwt.verify(token, jwtSecret);
-
-        if (!isAuthTokenPayload(payload)) {
-            return res.status(401).json({
-                success: false,
-                message: "Token d'authentification invalide.",
-            });
-        }
-
-        res.locals.auth = payload;
-        next();
-    } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Token d'authentification expiré ou invalide.",
-        });
-    }
+    res.locals.auth = payload;
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      message: "Token d'authentification expiré ou invalide.",
+    });
+  }
 };
 
 /**
@@ -72,49 +76,46 @@ export const requireAuth = (
  * À utiliser après requireAuth.
  */
 export const requireRole =
-    (...allowedRoles: UserRole[]) =>
-    async (req: Request, res: Response, next: NextFunction) => {
-        try {
-            const auth = res.locals.auth;
-            const userId = Number(auth?.sub);
+  (...allowedRoles: UserRole[]) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const auth = res.locals.auth;
+      const userId = Number(auth?.sub);
 
-            if (!auth || !Number.isInteger(userId) || userId <= 0) {
-                return res.status(401).json({
-                    success: false,
-                    message: "Utilisateur authentifié invalide.",
-                });
-            }
+      if (!auth || !Number.isInteger(userId) || userId <= 0) {
+        return res.status(401).json({
+          success: false,
+          message: "Utilisateur authentifié invalide.",
+        });
+      }
 
-            const user = await User.findByPk(userId, {
-                attributes: ["id", "role"],
-            });
+      const user = await User.findByPk(userId, {
+        attributes: ["id", "role"],
+      });
 
-            if (!user) {
-                return res.status(401).json({
-                    success: false,
-                    message: "Utilisateur authentifié introuvable.",
-                });
-            }
+      if (!user) {
+        return res.status(401).json({
+          success: false,
+          message: "Utilisateur authentifié introuvable.",
+        });
+      }
 
-            const role = user.role;
+      const role = user.role;
 
-            if (!allowedRoles.includes(role)) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Accès refusé. Permissions insuffisantes.",
-                });
-            }
+      if (!allowedRoles.includes(role)) {
+        return res.status(403).json({
+          success: false,
+          message: "Accès refusé. Permissions insuffisantes.",
+        });
+      }
 
-            res.locals.auth = { ...auth, role };
-            next();
-        } catch (error) {
-            console.error(
-                "Erreur lors de la vérification du rôle :",
-                error,
-            );
-            return res.status(500).json({
-                success: false,
-                message: "Erreur serveur !",
-            });
-        }
-    };
+      res.locals.auth = { ...auth, role };
+      next();
+    } catch (error) {
+      console.error("Erreur lors de la vérification du rôle :", error);
+      return res.status(500).json({
+        success: false,
+        message: "Erreur serveur !",
+      });
+    }
+  };
