@@ -45,11 +45,7 @@ export const requireAuth = (
   }
 
   try {
-    console.log(`TOKEN : ${token}`);
-    console.log(`JWTSECRET : ${jwtSecret}`);
     const payload = jwt.verify(token, jwtSecret);
-
-    console.log(`PAYLOAD: ${payload}`);
 
     if (!isAuthTokenPayload(payload)) {
       return res.status(401).json({

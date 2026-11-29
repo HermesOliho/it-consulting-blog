@@ -34,7 +34,7 @@ app.get("/", (_req, res) => {
 });
 
 // Déclarer les routes
-app.use("/api/admin/users", userRouter);
+app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/admin/auth", adminAuthRouter);
 app.use("/api/articles", articleRouter);

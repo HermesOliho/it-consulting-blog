@@ -119,10 +119,9 @@ Le script vous demande un nom, un email et un mot de passe. Pas d’inquiétude 
 Pratique pour l’automatisation, vous pouvez passer les infos via des variables d’environnement :
 
 ```bash
-SUPER_ADMIN_NAME="Hermès" \
-SUPER_ADMIN_EMAIL="admin@example.com" \
-SUPER_ADMIN_PASSWORD="un-mot-de-passe-solide" \
-./scripts/create-super-admin.sh
+SUPER_ADMIN_NAME="Hermès"
+SUPER_ADMIN_EMAIL="admin@example.com"
+SUPER_ADMIN_PASSWORD="un-mot-de-passe-solide"
 ```
 
 Les trois variables doivent être fournies ensemble.
