@@ -8,6 +8,9 @@ const userFields = {
   role: z.enum(["SUPER_ADMIN", "ADMIN"], {
     message: "Le rôle doit être SUPER_ADMIN ou ADMIN.",
   }),
+  status: z.enum(["ACTIVE", "INACTIVE"], {
+    message: "Le statut doit être ACTIVE ou INACTIVE.",
+  }),
 };
 
 export const createUserSchema = z

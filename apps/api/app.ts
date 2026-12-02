@@ -2,14 +2,12 @@ import express from "express";
 import cors from "cors";
 import { syncModels } from "./models/index.model";
 import { PORT, URL_ORIGIN } from "./config/env";
-import userRouter from "./routes/admin/user.route";
+import userRouter from "./routes/user.route";
 import authRouter from "./routes/auth.route";
 import articleRouter from "./routes/article.route";
 import categoryRouter from "./routes/category.route";
 import adminArticleRouter from "./routes/admin/article.route";
-import adminCategoryRouter from "./routes/admin/category.route";
 import adminCommentRouter from "./routes/admin/comment.route";
-import adminAuthRouter from "./routes/admin/auth.route";
 
 const app = express();
 
@@ -34,14 +32,20 @@ app.get("/", (_req, res) => {
 });
 
 // Déclarer les routes
-app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
-app.use("/api/admin/auth", adminAuthRouter);
-app.use("/api/articles", articleRouter);
+app.use("/api/users", userRouter);
 app.use("/api/categories", categoryRouter);
+app.use("/api/articles", articleRouter);
 app.use("/api/admin/articles", adminArticleRouter);
-app.use("/api/admin/categories", adminCategoryRouter);
 app.use("/api/admin/comments", adminCommentRouter);
+
+app.use((req, res, next) => {
+  res.status(404).json({
+    success: false,
+    message: `Route non trouvée`,
+    path: req.originalUrl,
+  });
+});
 
 app.listen(PORT, async (err) => {
   if (err) {

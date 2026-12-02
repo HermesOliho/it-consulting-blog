@@ -10,15 +10,15 @@ import db from "../config/db";
 export type CategoryStatus = "ACTIVE" | "INACTIVE";
 
 class Category extends Model<
-  InferAttributes<Category, { omit: "created_at" | "updated_tt" }>,
-  InferCreationAttributes<Category, { omit: "created_at" | "updated_tt" }>
+  InferAttributes<Category, { omit: "created_at" | "updated_at" }>,
+  InferCreationAttributes<Category, { omit: "created_at" | "updated_at" }>
 > {
   declare id: CreationOptional<number>;
   declare name: string;
   declare description: string | null;
   declare status: CreationOptional<CategoryStatus>;
   declare created_at: CreationOptional<Date>;
-  declare updated_tt: CreationOptional<Date>;
+  declare updated_at: CreationOptional<Date>;
 }
 
 Category.init(
@@ -45,6 +45,8 @@ Category.init(
   {
     sequelize: db,
     tableName: "categories",
+    createdAt: "created_at",
+    updatedAt: "updated_at",
   },
 );
 

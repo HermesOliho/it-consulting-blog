@@ -71,6 +71,8 @@ Post.init(
   {
     sequelize: db,
     tableName: "posts",
+    createdAt: "created_at",
+    updatedAt: "updated_at",
   },
 );
 

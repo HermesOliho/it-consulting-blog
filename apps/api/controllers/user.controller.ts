@@ -17,8 +17,9 @@ const userAttributes = [
   "name",
   "email",
   "role",
-  "createdAt",
-  "updatedAt",
+  "status",
+  "created_at",
+  "updated_at",
 ];
 
 export const getAllUsers = async (
@@ -219,7 +220,7 @@ export const deleteUser = async (
     return res.status(200).json({
       success: true,
       message: "Utilisateur supprimé avec succès.",
-      data: deletedUser,
+      data: toUserDto(deletedUser),
     });
   } catch (error) {
     console.error("Erreur lors de la suppression de l'utilisateur :", error);

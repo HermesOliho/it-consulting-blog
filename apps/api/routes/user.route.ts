@@ -5,13 +5,13 @@ import {
   getAllUsers,
   getUserById,
   updateUser,
-} from "../../controllers/user.controller";
+} from "../controllers/user.controller";
 import {
   validateCreateUser,
   validateUpdateUser,
   validateUserId,
-} from "../../validators/user.validator";
-import { requireAuth, requireRole } from "../../middlewares/auth.middleware";
+} from "../validators/user.validator";
+import { requireAuth, requireRole } from "../middlewares/auth.middleware";
 
 const userRouter = Router();
 
@@ -29,14 +29,14 @@ userRouter.post(
   createUser,
 );
 userRouter.patch(
-  "/:id",
+  "/:id/status",
   requireRole("SUPER_ADMIN"),
   validateUserId,
   validateUpdateUser,
   updateUser,
 );
 userRouter.put(
-  "/:id/status",
+  "/:id",
   requireRole("SUPER_ADMIN"),
   validateUserId,
   validateUpdateUser,
