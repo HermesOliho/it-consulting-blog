@@ -1,5 +1,21 @@
 # React + TypeScript + Vite
 
+## Connexion à l'API
+
+L'API doit être lancée sur `http://localhost:8080` (port configuré dans l'API).
+Depuis `apps/web`, copiez
+`.env.example` vers `.env.local`, vérifiez que `VITE_USE_MOCK=false`, puis lancez
+le front avec `npm run dev`. Vite relaie automatiquement `/api` vers l'API locale.
+
+Si l'API utilise un autre port, modifiez la cible `server.proxy['/api']` dans
+`vite.config.ts`. Pour une API hébergée ailleurs, définissez `VITE_API_URL` dans
+`.env.local` avec son URL complète terminée par `/api`.
+
+## Vérifications
+
+Depuis `apps/web`, lancez `npm run build` pour vérifier TypeScript et produire le
+build, et `npm run lint` pour ESLint.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

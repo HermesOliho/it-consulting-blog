@@ -22,7 +22,7 @@ npm install
 Un script SQL est disponible à la racine du projet :
 
 ```bash
-mysql -u <votre_utilisateur> -p < ../../scripts/create_database.sql
+mysql -u root -p < ../../scripts/create_database.sql
 ```
 
 Par défaut, il crée une base nommée `dev_it_consulting_blog`.

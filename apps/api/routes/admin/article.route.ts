@@ -23,7 +23,7 @@ import {
 const adminArticleRouter = Router();
 
 // Gestion des articles : super_admin et admin.
-adminArticleRouter.use(requireAuth, requireRole("super_admin", "admin"));
+adminArticleRouter.use(requireAuth, requireRole("SUPER_ADMIN", "ADMIN"));
 adminArticleRouter.get("/", validateListPostsQuery, getAllPosts);
 adminArticleRouter.post("/", validateCreatePost, createPost);
 adminArticleRouter.post(

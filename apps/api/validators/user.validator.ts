@@ -15,7 +15,9 @@ const userFields = {
 
 export const createUserSchema = z
   .object({
-    ...userFields,
+    name: userFields.name,
+    email: userFields.email,
+    password: userFields.password,
     role: userFields.role.optional(),
   })
   .strict();

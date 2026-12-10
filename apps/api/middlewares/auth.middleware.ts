@@ -86,13 +86,20 @@ export const requireRole =
       }
 
       const user = await User.findByPk(userId, {
-        attributes: ["id", "role"],
+        attributes: ["id", "role", "status"],
       });
 
       if (!user) {
         return res.status(401).json({
           success: false,
           message: "Utilisateur authentifié introuvable.",
+        });
+      }
+
+      if (user.status !== "ACTIVE") {
+        return res.status(403).json({
+          success: false,
+          message: "Ce compte est désactivé.",
         });
       }
 

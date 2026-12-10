@@ -87,7 +87,7 @@ export const getCurrentUser = async (
     }
 
     const user = await User.findByPk(userId, {
-      attributes: ["id", "name", "email", "role", "createdAt", "updatedAt"],
+      attributes: ["id", "name", "email", "role", "status", "createdAt", "updatedAt"],
     });
 
     if (!user) {

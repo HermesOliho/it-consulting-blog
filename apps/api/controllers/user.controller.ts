@@ -3,7 +3,7 @@ import { Request, Response } from "express";
 import { User } from "../models/index.model";
 import { isValidId } from "../utils";
 import { toUserDto } from "../mappers";
-import type { UserRole } from "../models/user.model";
+import type { UserRole, UserStatus } from "../models/user.model";
 import type { ApiError, ApiResponse } from "../types/api";
 import type { UserDto } from "../types/user";
 import type {
@@ -17,9 +17,8 @@ const userAttributes = [
   "name",
   "email",
   "role",
-  "status",
-  "created_at",
-  "updated_at",
+  "createdAt",
+  "updatedAt",
 ];
 
 export const getAllUsers = async (
@@ -164,11 +163,13 @@ export const updateUser = async (
       email?: string;
       password?: string;
       role?: UserRole;
+      status?: UserStatus;
     } = {};
 
     if (name !== undefined) updates.name = name.trim();
     if (email !== undefined) updates.email = email.trim();
     if (role !== undefined) updates.role = role;
+    if (req.body.status !== undefined) updates.status = req.body.status;
     if (password !== undefined) {
       updates.password = await argon2.hash(password, {
         type: argon2.argon2id,

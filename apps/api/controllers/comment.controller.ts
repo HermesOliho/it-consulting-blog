@@ -47,7 +47,7 @@ export const getApprovedCommentsByPost = async (
 
         const comments = await Comment.findAll({
             ...commentQueryOptions,
-            where: { postId, approved: true },
+            where: { postId, status: "APPROUVED" },
             order: [["createdAt", "DESC"]],
         });
 
@@ -90,11 +90,10 @@ export const createGuestComment = async (
         const comment = await Comment.create({
             postId,
             authorId: null,
-            authorType: "visitor",
             name,
             email,
             content,
-            approved: false,
+            status: "PENDING",
         });
 
         return res.status(201).json({
@@ -119,7 +118,7 @@ export const getAllComments = async (
     try {
         const where: {
             postId?: number;
-            approved?: boolean;
+            status?: "PENDING" | "APPROUVED";
         } = {};
 
         if (req.query.postId !== undefined) {
@@ -127,9 +126,9 @@ export const getAllComments = async (
         }
 
         if (req.query.approved === "true") {
-            where.approved = true;
+            where.status = "APPROUVED";
         } else if (req.query.approved === "false") {
-            where.approved = false;
+            where.status = "PENDING";
         }
 
         const comments = await Comment.findAll({
@@ -203,7 +202,9 @@ export const updateCommentApproval = async (
             });
         }
 
-        await comment.update({ approved: req.body.approved });
+        await comment.update({
+            status: req.body.approved ? "APPROUVED" : "PENDING",
+        });
 
         const updatedComment = await findCommentWithAuthor(commentId);
 
@@ -292,11 +293,10 @@ export const createMemberComment = async (
         const comment = await Comment.create({
             postId,
             authorId: user.id,
-            authorType: "member",
             name: user.name,
             email: null,
             content: req.body.content,
-            approved: true,
+            status: "APPROUVED",
         });
 
         const createdComment = await findCommentWithAuthor(comment.id);

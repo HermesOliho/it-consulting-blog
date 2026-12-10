@@ -5,29 +5,29 @@ import Comment from "./comment.model";
 import Category from "./category.model";
 
 // Définition des associations
-User.hasMany(Post, { foreignKey: "user_id", as: "posts" });
-Post.belongsTo(User, { foreignKey: "user_id", as: "author" });
+User.hasMany(Post, { foreignKey: "authorId", as: "posts" });
+Post.belongsTo(User, { foreignKey: "authorId", as: "author" });
 
-Category.hasMany(Post, { foreignKey: "category_id", as: "posts" });
+Category.hasMany(Post, { foreignKey: "categoryId", as: "posts" });
 Post.belongsTo(Category, {
-  foreignKey: "category_id",
+  foreignKey: "categoryId",
   as: "category",
   onDelete: "SET NULL",
 });
 
 Post.hasMany(Comment, {
-  foreignKey: "post_id",
+  foreignKey: "postId",
   as: "comments",
   onDelete: "CASCADE",
 });
-Comment.belongsTo(Post, { foreignKey: "post_id", as: "post" });
+Comment.belongsTo(Post, { foreignKey: "postId", as: "post" });
 
 User.hasMany(Comment, {
-  foreignKey: "user_id",
+  foreignKey: "authorId",
   as: "comments",
   onDelete: "SET NULL",
 });
-Comment.belongsTo(User, { foreignKey: "user_id", as: "author" });
+Comment.belongsTo(User, { foreignKey: "authorId", as: "author" });
 
 const syncModels = async () => {
   try {

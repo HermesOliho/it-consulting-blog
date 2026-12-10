@@ -11,8 +11,8 @@ export type UserRole = "SUPER_ADMIN" | "ADMIN";
 export type UserStatus = "ACTIVE" | "INACTIVE";
 
 class User extends Model<
-  InferAttributes<User, { omit: "created_at" | "updated_at" }>,
-  InferCreationAttributes<User, { omit: "created_at" | "updated_at" }>
+  InferAttributes<User, { omit: "createdAt" | "updatedAt" }>,
+  InferCreationAttributes<User, { omit: "createdAt" | "updatedAt" }>
 > {
   declare id: CreationOptional<number>;
   declare name: string;
@@ -20,8 +20,8 @@ class User extends Model<
   declare password: string;
   declare role: CreationOptional<UserRole>;
   declare status: CreationOptional<UserStatus>;
-  declare created_at: CreationOptional<Date>;
-  declare updated_at: CreationOptional<Date>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 }
 
 User.init(

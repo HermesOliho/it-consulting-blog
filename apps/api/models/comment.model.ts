@@ -10,20 +10,23 @@ import db from "../config/db";
 import type User from "./user.model";
 
 export type CommentStatus = "PENDING" | "APPROUVED" | "REJECTED";
+export type CommentAuthorType = "member" | "visitor";
 
 class Comment extends Model<
-  InferAttributes<Comment, { omit: "created_at" | "updated_at" }>,
-  InferCreationAttributes<Comment, { omit: "created_at" | "updated_at" }>
+  InferAttributes<Comment, { omit: "createdAt" | "updatedAt" }>,
+  InferCreationAttributes<Comment, { omit: "createdAt" | "updatedAt" }>
 > {
   declare id: CreationOptional<number>;
-  declare visitor_name: string;
-  declare visitor_email: string | null;
+  declare postId: number;
+  declare authorId: number | null;
+  declare authorType: CreationOptional<CommentAuthorType>;
+  declare name: string;
+  declare email: string | null;
   declare content: string;
   declare status: CreationOptional<CommentStatus>;
-  declare created_at: CreationOptional<Date>;
-  declare updated_at: CreationOptional<Date>;
-  declare user_id: number | null;
-  declare post_id: number;
+  declare approved: CreationOptional<boolean>;
+  declare createdAt: CreationOptional<Date>;
+  declare updatedAt: CreationOptional<Date>;
 
   declare author?: NonAttribute<User | null>;
 }
@@ -35,13 +38,31 @@ Comment.init(
       primaryKey: true,
       autoIncrement: true,
     },
-    visitor_name: {
+    postId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      field: "post_id",
+    },
+    authorId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: "user_id",
+    },
+    authorType: {
+      type: DataTypes.VIRTUAL,
+      get(this: Comment) {
+        return this.authorId === null ? "visitor" : "member";
+      },
+    },
+    name: {
       type: DataTypes.STRING(100),
       allowNull: false,
+      field: "visitor_name",
     },
-    visitor_email: {
+    email: {
       type: DataTypes.STRING(150),
       allowNull: true,
+      field: "visitor_email",
       validate: {
         isEmail: true,
       },
@@ -55,13 +76,11 @@ Comment.init(
       allowNull: false,
       defaultValue: "PENDING",
     },
-    user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-    },
-    post_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
+    approved: {
+      type: DataTypes.VIRTUAL,
+      get(this: Comment) {
+        return this.status === "APPROUVED";
+      },
     },
   },
   {

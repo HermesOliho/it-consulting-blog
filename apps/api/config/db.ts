@@ -27,11 +27,11 @@ if (!DB_USER) {
     );
 }
 
-if (!DB_PASS) {
-    throw new Error(
-        "Veuillez définir le mot de passe de la base de donnée dans les variables d'environnement .env.<development/production>.local",
-    );
-}
+// if (!DB_PASS) {
+//     throw new Error(
+//         "Veuillez définir le mot de passe de la base de donnée dans les variables d'environnement .env.<development/production>.local",
+//     );
+// }
 if (!DB_PORT) {
     throw new Error(
         "Veuillez définir le port de la base de donnée dans les variables d'environnement .env.<development/production>.local",

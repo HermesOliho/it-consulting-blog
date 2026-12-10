@@ -11,17 +11,25 @@ type LoadStatus = 'loading' | 'error' | 'ready'
 export default function HomePage() {
   const [articles, setArticles] = useState<Article[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [categoriesUnavailable, setCategoriesUnavailable] = useState(false)
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
 
-    Promise.all([listArticles({ limit: 3 }), listCategories()])
-      .then(([page, cats]) => {
+    Promise.allSettled([listArticles({ limit: 3 }), listCategories()])
+      .then(([articleResult, categoryResult]) => {
         if (cancelled) return
-        setArticles(page.data)
-        setCategories(cats)
+        if (articleResult.status === 'rejected') throw articleResult.reason
+        setArticles(articleResult.value.data)
+        if (categoryResult.status === 'fulfilled') {
+          setCategories(categoryResult.value)
+          setCategoriesUnavailable(false)
+        } else {
+          setCategories([])
+          setCategoriesUnavailable(true)
+        }
         setStatus('ready')
       })
       .catch(() => {
@@ -80,7 +88,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {categories.length > 0 && (
+      {(categories.length > 0 || categoriesUnavailable) && (
         <section id="themes" className="home-section container" aria-labelledby="themes-title">
           <h2 id="themes-title" className="script-title">
             explorer par thème
@@ -94,6 +102,11 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          {categoriesUnavailable && (
+            <p className="home-message" role="status">
+              Les thèmes ne sont pas disponibles pour le moment.
+            </p>
+          )}
         </section>
       )}
 

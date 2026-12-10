@@ -15,7 +15,7 @@ import {
 const adminCommentRouter = Router();
 
 // Modération des commentaires : super_admin et admin.
-adminCommentRouter.use(requireAuth, requireRole("super_admin", "admin"));
+adminCommentRouter.use(requireAuth, requireRole("SUPER_ADMIN", "ADMIN"));
 adminCommentRouter.get("/", validateCommentListQuery, getAllComments);
 adminCommentRouter.get("/:id", validateCommentId, getCommentById);
 adminCommentRouter.patch(

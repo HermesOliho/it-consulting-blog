@@ -1,8 +1,14 @@
 // Adresse de base de l'API (définie dans .env.local, sinon "/api")
 const API_URL: string = import.meta.env.VITE_API_URL ?? '/api'
+const AUTH_TOKEN_KEY = 'it-consulting-auth-token'
 
 // Événement envoyé à toute l'application quand le serveur répond "401 : non connecté"
 export const UNAUTHORIZED_EVENT = 'auth:unauthorized'
+
+export function setAuthToken(token: string | null): void {
+  if (token) sessionStorage.setItem(AUTH_TOKEN_KEY, token)
+  else sessionStorage.removeItem(AUTH_TOKEN_KEY)
+}
 
 // Erreur personnalisée : porte le code HTTP (404, 401, 500...)
 export class ApiError extends Error {
@@ -29,12 +35,15 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
   let response: Response
 
   try {
+    const token = sessionStorage.getItem(AUTH_TOKEN_KEY)
     response = await fetch(`${API_URL}${path}`, {
       method: options.method ?? 'GET',
-      // "include" envoie les cookies de session (cookie sécurisé géré par le backend :
-      // on ne stocke JAMAIS de token dans localStorage)
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     })
   } catch {
@@ -53,9 +62,7 @@ export async function http<T>(path: string, options: RequestOptions = {}): Promi
   }
 
   if (!response.ok) {
-    // 401 sur une page protégée = session expirée : on prévient l'application.
-    // On ignore les adresses /auth/... : un mauvais mot de passe renvoie aussi 401.
-    if (response.status === 401 && !path.startsWith('/auth/')) {
+    if (response.status === 401 && path !== '/auth/login') {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
     }
     const message = (body as { message?: string } | null)?.message

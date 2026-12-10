@@ -5,7 +5,4 @@ export interface UserDto {
   name: string;
   email: string;
   role: UserRole;
-  status: UserStatus;
-  created_at: string;
-  updated_at: string;
 }

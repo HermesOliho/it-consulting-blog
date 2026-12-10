@@ -49,7 +49,15 @@ export async function createArticle(input: ArticleInput): Promise<Article> {
   }
   const response = await http<ApiEnvelope<ArticleDto>>('/admin/articles', {
     method: 'POST',
-    body: input,
+    body: {
+      title: input.title,
+      slug: input.slug,
+      excerpt: input.excerpt,
+      content: input.content,
+      coverImage: input.cover_image,
+      categoryId: input.category_id,
+      status: input.status,
+    },
   })
   return normalizeArticle(response.data)
 }
@@ -62,7 +70,15 @@ export async function updateArticle(id: number, input: ArticleInput): Promise<Ar
   }
   const response = await http<ApiEnvelope<ArticleDto>>(`/admin/articles/${id}`, {
     method: 'PUT',
-    body: input,
+    body: {
+      title: input.title,
+      slug: input.slug,
+      excerpt: input.excerpt,
+      content: input.content,
+      coverImage: input.cover_image,
+      categoryId: input.category_id,
+      status: input.status,
+    },
   })
   return normalizeArticle(response.data)
 }

@@ -9,16 +9,25 @@ import db from "../config/db";
 
 export type CategoryStatus = "ACTIVE" | "INACTIVE";
 
+const slugify = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "categorie";
+
 class Category extends Model<
-  InferAttributes<Category, { omit: "created_at" | "updated_at" }>,
-  InferCreationAttributes<Category, { omit: "created_at" | "updated_at" }>
+  InferAttributes<Category, { omit: "created_at" | "updated_tt" }>,
+  InferCreationAttributes<Category, { omit: "created_at" | "updated_tt" }>
 > {
   declare id: CreationOptional<number>;
   declare name: string;
+  declare slug: string;
   declare description: string | null;
   declare status: CreationOptional<CategoryStatus>;
   declare created_at: CreationOptional<Date>;
-  declare updated_at: CreationOptional<Date>;
+  declare updated_tt: CreationOptional<Date>;
 }
 
 Category.init(
@@ -31,6 +40,12 @@ Category.init(
     name: {
       type: DataTypes.STRING(120),
       allowNull: false,
+    },
+    slug: {
+      type: DataTypes.VIRTUAL,
+      get(this: Category) {
+        return slugify(this.name);
+      },
     },
     description: {
       type: DataTypes.TEXT,

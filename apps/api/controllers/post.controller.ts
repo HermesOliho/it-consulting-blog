@@ -94,8 +94,6 @@ const buildWhere = async (req: Request, query: ListPostsQuery) => {
         where[Op.or] = [
             { title: like },
             { content: like },
-            { excerpt: like },
-            { slug: like },
         ];
     }
 
@@ -106,10 +104,12 @@ const buildWhere = async (req: Request, query: ListPostsQuery) => {
         if (Number.isInteger(byId) && byId > 0) {
             where.categoryId = byId;
         } else {
-            const category = await Category.findOne({
-                where: { slug: query.category },
-                attributes: ["id"],
+            const categories = await Category.findAll({
+                attributes: ["id", "name"],
             });
+            const category = categories.find(
+                (candidate) => candidate.slug === query.category,
+            );
             if (!category) {
                 return { where: null, empty: true } as const;
             }
