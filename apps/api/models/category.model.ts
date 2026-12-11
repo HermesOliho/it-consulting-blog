@@ -18,16 +18,16 @@ const slugify = (value: string) =>
     .replace(/^-+|-+$/g, "") || "categorie";
 
 class Category extends Model<
-  InferAttributes<Category, { omit: "created_at" | "updated_tt" }>,
-  InferCreationAttributes<Category, { omit: "created_at" | "updated_tt" }>
+  InferAttributes<Category, { omit: "created_at" | "updated_at" }>,
+  InferCreationAttributes<Category, { omit: "created_at" | "updated_at" }>
 > {
   declare id: CreationOptional<number>;
   declare name: string;
-  declare slug: string;
+  declare slug: CreationOptional<string>;
   declare description: string | null;
   declare status: CreationOptional<CategoryStatus>;
   declare created_at: CreationOptional<Date>;
-  declare updated_tt: CreationOptional<Date>;
+  declare updated_at: CreationOptional<Date>;
 }
 
 Category.init(
